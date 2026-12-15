@@ -1,0 +1,2 @@
+method: baseline  # 历史记录标识。
+stage: baseline  # 只进行初测。

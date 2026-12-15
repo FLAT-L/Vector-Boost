@@ -1,0 +1,32 @@
+{
+  "verl": [
+    "verl-project/verl",
+    "8d9e350ea58c7ad4b50dd14d9dcb50577242c55f",
+    "Apache-2.0"
+  ],
+  "GDPO": [
+    "NVlabs/GDPO",
+    "4ad86b4fbfc5db594f3a2750ff9c39fdc8ee6115",
+    "Apache-2.0"
+  ],
+  "ToolRL": [
+    "qiancheng0/ToolRL",
+    "8cee13ec0ca72f0461da372a93a6fd8140dbb840",
+    "See upstream code and dataset terms"
+  ],
+  "gorilla": [
+    "ShishirPatil/gorilla",
+    "56d7a7c172ddbce25c1b9a6bd64acca7ed75063e",
+    "BFCL Python package: Apache-2.0, see dataset terms"
+  ],
+  "model": [
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "See model card"
+  ],
+  "sha256": {
+    "ToolRL/dataset/rlla_4k/train.parquet": "f2e728ad4a379550887711870db5f97154a0ecc45efbe5d43db8a99dc3b9e1c8",
+    "ToolRL/dataset/rlla_4k/test.parquet": "f7f300ebe755fd04985c83e18097d5a94a08619d72809fe06128ed3f00da7554",
+    "official/rlla.py": "2ba68ec7e5e824a0ca73f5d0ac6eff2d8c7e94fcbd71f08296d345578590122d"
+  }
+}

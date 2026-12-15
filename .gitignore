@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.cache/
+.env*
+.venv/
+runs/
+outputs/
+wandb/
+*.pt
+*.bin
+*.safetensors
+*.parquet
+*.jsonl
+*.log
+bfcl-report.html

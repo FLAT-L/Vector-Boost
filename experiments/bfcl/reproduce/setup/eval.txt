@@ -1,0 +1,7 @@
+# 独立 Python 3.12 环境，其他依赖由固定 BFCL 项目声明。
+numpy==1.26.4
+openai==1.76.0
+tree-sitter==0.21.3
+tree-sitter-java==0.21.0
+tree-sitter-javascript==0.21.4
+overrides

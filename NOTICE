@@ -1,0 +1,18 @@
+Vector Boost
+Copyright 2026 Chunhui Li and Churui Peng.
+
+This distribution provides Vector Boost and the BFCL-v3 experiment.
+The adapters use interfaces from veRL (ByteDance and contributors)
+and GDPO (NVIDIA Corporation and affiliates). Both upstream projects
+use Apache-2.0. The setup script fetches their original source separately
+and adapts import paths for the selected GDPO definitions.
+
+https://github.com/verl-project/verl
+https://github.com/NVlabs/GDPO
+https://github.com/qiancheng0/ToolRL
+https://github.com/ShishirPatil/gorilla
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+
+External software, datasets and model weights retain their own terms.
+This repository includes aggregate measurements, not benchmark prompts,
+model responses, checkpoints or third-party source trees.

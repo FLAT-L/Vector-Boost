@@ -1,0 +1,10 @@
+method: gdpohd  # 历史记录标识。
+stage: train  # 初测后训练并终测。
+scorer: adapter  # 奖励模块。
+overrides:  # 该方法专用的覆盖项。
+  - algorithm.adv_estimator=grpo  # adv_estimator 的实测配置。
+  - +algorithm.official_estimator=gdpohd  # official_estimator 的实测配置。
+  - algorithm.kl_ctrl.kl_coef=0.001  # kl_coef 的实测配置。
+  - algorithm.norm_adv_by_std_in_grpo=True  # norm_adv_by_std_in_grpo 的实测配置。
+  - algorithm.use_kl_in_reward=False  # use_kl_in_reward 的实测配置。
+  - custom_reward_function.name=highdim_score  # name 的实测配置。
