@@ -1,7 +1,7 @@
 Vector Boost
 Copyright 2026 Chunhui Li and Churui Peng.
 
-This distribution provides Vector Boost and the BFCL-v3 experiment.
+This distribution provides Vector Boost and the BFCL-v3 and MathIF experiments.
 The adapters use interfaces from veRL (ByteDance and contributors)
 and GDPO (NVIDIA Corporation and affiliates). Both upstream projects
 use Apache-2.0. The setup script fetches their original source separately
@@ -12,6 +12,9 @@ https://github.com/NVlabs/GDPO
 https://github.com/qiancheng0/ToolRL
 https://github.com/ShishirPatil/gorilla
 https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+
+https://github.com/TingchenFu/MathIF
+https://huggingface.co/Qwen/Qwen3-4B
 
 External software, datasets and model weights retain their own terms.
 This repository includes aggregate measurements, not benchmark prompts,
