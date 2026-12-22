@@ -1,6 +1,6 @@
 # MathIF · Vector Boost
 
-[在线技术报告](https://flat-l.github.io/Vector-Boost/mathif/) · [离线 HTML](report.html) · [结果与绘图](results/) · [复现实验](reproduce/)
+[在线技术报告](https://flat-l.github.io/Vector-Boost/mathif/) · [奖励相关性与优势余弦](https://flat-l.github.io/Vector-Boost/mathif/geometry.html) · [离线 HTML](report.html) · [结果与绘图](results/) · [复现实验](reproduce/)
 
 使用 Qwen3-4B 在相同题序和判据下比较 GRPO-VB、GRPO-Rate、GDPO 与自定义分层 Pareto。报告中的裸模成绩来自同一套本地评测。每次终测共 420 题。
 

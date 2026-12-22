@@ -12,7 +12,7 @@ Qwen2.5-1.5B-Instruct · 5 种训练配置 · 7 个种子 · 42 次全量评测
 
 ## [MathIF · 阅读完整实验报告 ↗](https://flat-l.github.io/Vector-Boost/mathif/)
 
-Qwen3-4B · GRPO-VB、GRPO-Rate、GDPO、分层 Pareto · 420 道终测题
+Qwen3-4B · [奖励相关性与优势余弦](https://flat-l.github.io/Vector-Boost/mathif/geometry.html) · GRPO-VB、GRPO-Rate、GDPO、分层 Pareto · 420 道终测题
 
 [下载 HTML](https://raw.githubusercontent.com/FLAT-L/Vector-Boost/main/experiments/mathif/report.html) · [实验与对照组](experiments/mathif/) · [实测数据](experiments/mathif/results/) · [复现步骤](experiments/mathif/reproduce/)
 
