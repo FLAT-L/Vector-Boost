@@ -6,8 +6,8 @@ import numpy as np  # 双精度离线统计。
 root = Path(__file__).resolve().parent  # 统计目录。
 sys.path.insert(0, str(root.parents[2]))  # 使用仓库已有前沿算法。
 from vector_boost import frontier_advantage  # 第一前沿减组均值。
-names = ['GRPO-VB','GRPO-Rate','GDPO','分层 Pareto','GRPO-Sum','GRPO-All']  # 最后两项仅回放。
-sources = ['vb','rate','gdpo','layer']  # 每个来源均回放六种算法。
+names = ['GRPO-VB','GRPO-Rate','GDPO','分层 Pareto']  # 仅比较实际训练的四种方法。
+sources = ['vb','rate','gdpo','layer']  # 每个来源均回放四种算法。
 def z(x):  # 同题八条回答按样本标准差归一。
     return (x-x.mean(1,keepdims=True))/(x.std(1,ddof=1,keepdims=True)+1e-6)  # 沿用稳定项。
 def replay(width, mask, weights=None, stats=None):  # 每行一个题组，缺失位在整组恒为零。
@@ -30,7 +30,7 @@ def replay(width, mask, weights=None, stats=None):  # 每行一个题组，缺�
         higher = g-left.sum(1,keepdims=True)  # 高层回答数。
         left &= ~front  # 同时移除本层。
         layer += front*(left.sum(1,keepdims=True)-higher)/g  # 低层人数减高层人数再除组大小。
-    adv = np.stack([vb,z(score/width),gdpo,layer,z(score),z((score==width).astype(float))],2)  # 回答一一配对。
+    adv = np.stack([vb,z(score/width),gdpo,layer],2)  # 回答一一配对。
     rate = (score/width).astype(np.float32)  # 单精度通过率。
     tied = np.ptp(rate,axis=1)==0  # 单独复现存档里的同分组舍入残差。
     delta = rate[tied,0]-rate[tied].cumsum(1)[:,-1]/g  # 八次单精度累加再取平均。
@@ -109,7 +109,7 @@ if __name__=='__main__':  # 同步生成独立网页。
     page += table('全量拼接 · 余弦相似度',names,names,cosine(A))  # 主表。
     subsets = [(names[i]+' 采样',r[:,0]==i) for i in range(4)]+[(f'{i} 条指令',width[:,0]==i+1) for i in range(1,4)]+[('有全过回答',full),('无全过回答',~full)]  # 来源与结构。
     page += table('GRPO-VB 与其他方法 · 每行独立拼接',[k for k,s in subsets],names[1:],[cosine(A[s])[0,1:] for k,s in subsets])  # 来源敏感性。
-    page += f"""<p>一条指令增加到三条时，VB 与 Rate、GDPO、分层 Pareto 的余弦都下降。有全过回答时，第一前沿恰好是全过集合，VB 和 All 的组间缩放仍有差异。没有全过回答的 {(~full).sum():,} 组中，VB 仍能区分 {(active&~full).sum():,} 组（{active[~full].mean():.2%}）。此时 All 全为零，余弦无定义。以上衡量回答级优势，实际参数梯度还取决于模型与损失。</p>
-<h2>03　复算口径</h2><p>VB 对第一前沿指示值减组均值。分层 Pareto 逐层移除前沿，用低层人数减高层人数后除以 8。Rate、Sum、All 分别以通过比例、通过项数、全过标志为奖励，减去组均值再除以样本标准差加百万分之一。Sum 和 All 仅做离线回放。</p>
+    page += f"""<p>一条指令增加到三条时，VB 与 Rate、GDPO、分层 Pareto 的余弦都下降。有全过回答时，第一前沿恰好是全过集合。没有全过回答的 {(~full).sum():,} 组中，VB 仍能区分 {(active&~full).sum():,} 组（{active[~full].mean():.2%}）。以上衡量回答级优势，实际参数梯度还取决于模型与损失。</p>
+<h2>03　复算口径</h2><p>VB 对第一前沿指示值减组均值。分层 Pareto 逐层移除前沿，用低层人数减高层人数后除以 8。GRPO-Rate 以通过比例为奖励，减去组均值再除以样本标准差加百万分之一。</p>
 <p>GDPO 逐位组内标准化再求和，按原批次有效输出 token 数加权白化，保留平移和缩放。Rate 训练记录中有 554 个同分组因单精度舍入产生共同偏移。复算保留这一效应。把同分组归零后，VB 与 Rate 的余弦从 {cosine(A)[0,1]:.6f} 变为 {cosine(clean)[0,1]:.6f}。</p></main></html>"""  # 实测误差与对照。
     (root.parent/'geometry.html').write_text(page,encoding='utf8')  # 无外部依赖。
