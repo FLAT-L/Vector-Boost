@@ -1,4 +1,4 @@
-# Vector Boost
+# Vector Boost · [技术报告preview](https://flat-l.github.io/Vector-Boost/report/)
 
 如果一个人能给学生出卷子，他能不能也给大模型做后训练？
 
