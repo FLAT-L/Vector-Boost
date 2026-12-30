@@ -1,6 +1,6 @@
 # BFCL-v3 公开统计
 
-[在线报告](https://flat-l.github.io/Vector-Boost/bfcl/) · [可下载的 HTML](../report.html) · [训练与评测](../reproduce/)
+[技术报告](https://flat-l.github.io/Vector-Boost/#fig1) · [可下载的 HTML](https://raw.githubusercontent.com/FLAT-L/Vector-Boost/main/docs/report/index.html) · [训练与评测](../reproduce/)
 
 在仓库根目录运行以下命令。回算与制图只使用 Python 3.10 及以上的标准库，无需下载模型或生成新回答。
 

@@ -1,10 +1,10 @@
 # BFCL-v3
 
-## [阅读完整实验报告 ↗](https://flat-l.github.io/Vector-Boost/bfcl/)
+## [VB 技术报告 · BFCL-v3 ↗](https://flat-l.github.io/Vector-Boost/#fig1)
 
-报告包含七种子分布、训练曲线、17 类能力、配对比较、拒调审计和训练成本。下载 HTML 后可离线浏览。
+技术报告采用修正伪拒调后的成绩。下方保留原七种子实验的配置、数据与复现方法。
 
-[下载完整 HTML](https://raw.githubusercontent.com/FLAT-L/Vector-Boost/main/experiments/bfcl/report.html) · [复算数据与图表](results/) · [从头复现](reproduce/)
+[下载完整 HTML](https://raw.githubusercontent.com/FLAT-L/Vector-Boost/main/docs/report/index.html) · [复算数据与图表](results/) · [从头复现](reproduce/)
 
 ## 如何选择对照
 

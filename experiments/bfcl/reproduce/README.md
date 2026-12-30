@@ -1,6 +1,6 @@
 # 复现 ToolRL 训练与 BFCL-v3 评测
 
-[七种子报告](https://flat-l.github.io/Vector-Boost/bfcl/) · [只复算已有数据](../results/) · [对照配置](../)
+[技术报告](https://flat-l.github.io/Vector-Boost/#fig1) · [只复算已有数据](../results/) · [对照配置](../)
 
 ## 环境
 
