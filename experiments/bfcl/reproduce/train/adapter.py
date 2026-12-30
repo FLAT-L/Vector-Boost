@@ -12,6 +12,9 @@ from verl.trainer.ppo import ray_trainer  # 仅替换优势接口，不修改 ac
 original_batch_verify = BatchRewardManager.verify  # 保留历史 BVB 的 response-only 解码方法，高维对照原样复用。
 
 
+if os.environ.get("BFCL_NOISE_METHOD"):  # 仅扩展实验需要训练批次标记。
+    from robust import add_bit  # 在长度重排之前生成配对随机位。
+
 def highdim_score(data_sources, solution_strs, ground_truths, extra_infos, **kwargs):  # 与旧 BVB 相同的奖励输入接口，不进行前沿选取。
     from rewards import vector, original_score  # 直接调用历史高维 BVB 的两项函数，禁止另造奖励定义。
     records = []  # 每回答仍沿用 bit_mask/n_bits 载体，允许超过64维的Python整数。
@@ -20,11 +23,12 @@ def highdim_score(data_sources, solution_strs, ground_truths, extra_infos, **kwa
             _, fmt, corr, _ = original_score(answer, gold)  # 格式位与原 BVB 完全同源。
             bits = vector(answer, gold, fmt)  # 原维度、原顺序、原匹配规则不变。
             records.append(dict(score=float(fmt + corr), format=float(fmt), correctness=float(corr), acc=int(all(bits)), bit_fraction=sum(bits)/len(bits), bit_mask=sum(v << j for j, v in enumerate(bits)), n_bits=len(bits)))  # score仅作观察，优势读取每一真实位而非合成分。
+            if os.environ.get("BFCL_NOISE_METHOD"): add_bit(extra_infos[len(records)-1],records[-1])  # 只改变训练奖励。
     return records  # 不计算支配关系，不调用旧 BVB 的前沿选择。
 
 
 def verify(self, data):  # 输入是同一次采样后的原始 DataProto，题号与顺序不变。
-    if os.environ.get('EXPERIMENT_NAME', '').endswith('-gdpohd'): return original_batch_verify(self, data)  # 高维对照复用旧BVB解码及highdim_score，其他实验保持原路径。
+    if 'robust_slot' in data.non_tensor_batch or os.environ.get('EXPERIMENT_NAME', '').endswith(('-gdpohd','-gdpohd_noise')): return original_batch_verify(self, data)  # 高维对照复用旧BVB解码及highdim_score，其他实验保持原路径。
     with open(os.devnull, "w") as sink, redirect_stdout(sink):  # 官方原函数会逐次打印，避免日志占据主要时间。
         score, fmt, correctness, length = RewardManager(self.tokenizer, 0)(data, 0)  # 奖励调度均关闭，因此 step 不参与公式。
     values = torch.stack([score.sum(-1), fmt.sum(-1), correctness.sum(-1), length.sum(-1)], dim=-1).tolist()  # 四通道的终点奖励还原为逐回答标量。

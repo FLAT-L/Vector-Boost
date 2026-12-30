@@ -1,0 +1,16 @@
+backend: cispo  # 选择策略损失。
+method: cispo_sum  # 单独保存本组结果。
+variant: grpo  # 高维奖励聚合方法。
+noise: 0  # 是否追加随机位。
+stage: train  # 初测后训练并终测。
+scorer: rewards  # 奖励模块。
+overrides:  # 该方法专用的覆盖项。
+  - algorithm.adv_estimator=grpo  # adv_estimator 的实测配置。
+  - algorithm.norm_adv_by_std_in_grpo=True  # norm_adv_by_std_in_grpo 的实测配置。
+  - algorithm.use_kl_in_reward=False  # use_kl_in_reward 的实测配置。
+  - custom_reward_function.name=compute_score  # name 的实测配置。
+  - actor_rollout_ref.model.external_lib=bfcl_losses  # 在各训练进程注册损失。
+  - actor_rollout_ref.actor.policy_loss.loss_mode=cispo  # 两组共用同一后端。
+  - actor_rollout_ref.actor.clip_ratio_low=1.0  # 下侧截断宽度。
+  - actor_rollout_ref.actor.clip_ratio_high=4.0  # 上侧截断宽度。
+  - algorithm.kl_ctrl.kl_coef=0.0  # 与高维对照一致。

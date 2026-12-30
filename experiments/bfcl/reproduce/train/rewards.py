@@ -59,6 +59,9 @@ def vector(text, gold, fmt):  # 各位在同一道题的所有回答中含义相
         bits.extend(int(k in actual and expected[k] == actual[k]) for k in sorted(expected))  # 每个指定键值对一位。
         no_extra = no_extra and actual.keys() <= expected.keys()  # 多报实参也失去无额外动作位。
     return bits + [int(no_extra)]  # 最后一位单独反映额外动作。
+if os.environ.get("BFCL_NOISE_METHOD"):  # 仅扩展实验需要训练批次标记。
+    from robust import add_bit  # 在长度重排之前生成配对随机位。
+
 def compute_score(data_sources, solution_strs, ground_truths, extra_infos, **kwargs):  # veRL 原生 batch reward 接口。
     records, groups, masks = [], defaultdict(list), []  # 同一题的四份答案可以在批中重排。
     for i, (answer, gold, extra) in enumerate(zip(solution_strs, ground_truths, extra_infos)):  # 顺序与原 rollout 保持一致。
@@ -67,7 +70,11 @@ def compute_score(data_sources, solution_strs, ground_truths, extra_infos, **kwa
         masks.append(sum(v << j for j,v in enumerate(bits)))  # 同题维数一致，支配关系可用整数精确判断。
         groups[(extra["split"], int(extra["index"]))].append(i)  # 使用题号，避免不同题同答案混组。
         records.append(dict(score=0., acc=int(all(bits)), format=float(fmt), correctness=float(corr), bit_fraction=sum(bits)/len(bits), bit_mask=masks[-1], n_bits=len(bits)))  # 一并保留官方标量用于实测对照。
+        if "rb_slot" in extra:  # 验证集保留原评分。
+            add_bit(extra,records[-1])  # 求和对照同时写入原始总分。
+            masks[-1]=records[-1]["bit_mask"]  # 前沿判定使用追加后的向量。
     for (split, _), ids in groups.items():  # 为每组生成无父标记。
+        if split=="train" and os.environ.get("BFCL_NOISE_METHOD")=="grpo": continue  # 使用各位之和。
         patterns = set(masks[i] for i in ids)  # 相同向量的所有回答同奖同罚。
         maxima = frontier_masks(patterns)  # 严格 Pareto 第一层。
         for i in ids: records[i]["score"] = float(masks[i] in maxima) if split == "train" else float(records[i]["acc"])  # 验证单次采样用全判据成功率，训练由 veRL 做组内减均值。

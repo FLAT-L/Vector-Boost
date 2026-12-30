@@ -1,13 +1,13 @@
-import json  # 读出逐题判据和训练方法。
+import json,os  # 读出逐题判据和训练方法。
 from langdetect import DetectorFactory  # 固定语言检查器随机性。
 from constraint_registry import INSTRUCTION_DICT  # 直接调用 MathIF 严格判据。
 from prime_math import compute_score  # 直接沿用官方数学验收。
 DetectorFactory.seed=42  # 固定重复判分结果。
-def prompt(row):  # 与作者 vllm_core.py 拼接相同。
-    content=row['question']+r"Let's think step by step and output the final answer within \boxed{}."+' '.join(row['constraint_desc'])  # 保留题目附加要求。
+def prompt(row,plain=False):  # 与作者 vllm_core.py 拼接相同。
+    content=row['question']+r"Let's think step by step and output the final answer within \boxed{}."+('' if plain else ' '.join(row['constraint_desc']))  # 保留题目附加要求。
     return [dict(role='user',content=content)]  # 使用原生聊天模板。
-def vector(text,row,strict=True):  # 训练要求结束思考，终测按标准提取答案。
-    names=row['constraint_name']  # 缺失维度不参与。
+def vector(text,row,strict=True,plain=False):  # 训练要求结束思考，终测按标准提取答案。
+    names=[] if plain else row['constraint_name']  # 缺失维度不参与。
     answer=text.split('<think>')[1] if '<think>' in text else text  # 官方提取顺序。
     if '</think>' in answer:answer=answer.split('</think>')[1]  # 只判最终回答。
     elif strict:return [0]*(len(names)+1)  # 未完成思考不产生部分奖励。
@@ -22,11 +22,11 @@ def vector(text,row,strict=True):  # 训练要求结束思考，终测按标准�
         bits.append(int(bool(ch.check_following(answer))))  # 逐位保留。
     return bits  # 不覆写答案位或指令位。
 def metrics(bits):  # 逐题计算，聚合时每题等权。
-    return dict(joint=int(all(bits)),hacc=int(all(bits[1:])),sacc=sum(bits[1:])/(len(bits)-1))  # 联合、平均与全过。
+    return dict(math=bits[0],joint=int(all(bits)),hacc=int(all(bits[1:])),sacc=sum(bits[1:])/(len(bits)-1))  # 联合、平均与全过。
 def score_batch(data_sources,solution_strs,ground_truths,extra_infos,**kwargs):  # 接入 veRL 原批量检查器。
     out=[]  # 对齐 rollout 行序。
     for text,raw,info in zip(solution_strs,ground_truths,extra_infos):  # 一条完整回答只评一次。
         row=json.loads(raw);bits=vector(text,row)  # 仅返回真实维度。
-        score=sum(bits)/len(bits)  # 标量基线用各项通过比例。
+        score=bits[0] if os.getenv('MATH_METHOD')=='mathonly' else sum(bits)/len(bits)  # 单目标只取数学位。
         out.append(dict(score=score,bit_mask=sum(b<<i for i,b in enumerate(bits)),n_bits=len(bits),sample_id=int(info['index']),unclosed=int('</think>' not in text),**metrics(bits)))  # 全部方法仍记录各项能力。
     return out  # 保留原始优势输入。

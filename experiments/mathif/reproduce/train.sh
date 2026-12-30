@@ -1,8 +1,8 @@
 #!/bin/bash
 set -eu -o pipefail  # 把实际退出状态交还串行队列。
-source "$(dirname "$0")/env.sh"  # 四路复用同一环境。
+source "$(dirname "$0")/env.sh"  # 五路复用同一环境。
 seed="${MATHIF_SEED:?Set MATHIF_SEED}"; job="$1_$seed"; fit=fit.parquet  # 每次运行独立保存。
-export MATH_METHOD="$1" RAY_TMPDIR="${MATHIF_RAY_DIR:-/tmp/mif_${USER}_$job}"  # 每个并发任务独立的 Ray 目录。
+export MATHIF_GEMMA=0 MATH_METHOD="$1" RAY_TMPDIR="${MATHIF_RAY_DIR:-/tmp/mif_${USER}_$job}"  # 每个并发任务独立的 Ray 目录。
 out="$ROOT/$job";mkdir -p "$out"  # 不重用其他种子的目录。
 export TENSORBOARD_DIR="$out/curves"  # 保存原始训练指标。
 args=(algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=False algorithm.kl_ctrl.kl_coef=0.0)  # 无参考模型，优势挂接见 method.py。

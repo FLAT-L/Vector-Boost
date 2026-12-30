@@ -3,7 +3,10 @@ import numpy as np  # 沿用 BFCL 的按题分组实现。
 import torch  # 沿用原后端数据设备。
 from official.core_algos import compute_grpo_outcome_advantage  # NVIDIA 原版组内标准化。
 from official.torch_functional import masked_whiten  # GDPO 最后一次批内白化。
-from scoring import score_batch  # 复用同一数学及指令检查器。
+if os.getenv("MATHIF_GEMMA")=="1":  # 显式区分基模续写和思考模板。
+    from gemma.scoring import score_batch  # 整段续写使用隔离判分。
+else:  # 默认保持原 Qwen 口径。
+    from scoring import score_batch  # 只检查思考后的回答。
 from verl.trainer.ppo import ray_trainer  # 与 BFCL 使用同一个优势接口。
 def frontier_advantage(points, uids, layered=False):  # 两种方法共用同题分组和严格支配矩阵。
     groups = {}  # 仅用原 UID 分组，允许批次中的同题回答不相邻。
@@ -39,12 +42,12 @@ def compute(data,adv_estimator=None,gamma=1.,lam=1.,num_repeat=1,multi_turn=Fals
     b=data.batch;n=data.non_tensor_batch;uid=n['uid']  # 保留每条回答的题组。
     mask=b['attention_mask'][:,-b['responses'].size(1):];b['response_mask']=mask  # 只在有效输出上计损失。
     method=os.environ['MATH_METHOD']  # 队列指定方法。
-    if method == 'rate':  # 末 token 为判据平均通过率。
+    if method in ('rate','mathonly'):  # 末词元记录平均通过率或数学正确性。
         adv,_=compute_grpo_outcome_advantage(b['token_level_scores'],mask,uid)  # 原版样本标准差与稳定项。
     else:  # 逐题不同宽度，尾部常数零在同题比较中不起作用。
         points=((np.asarray(n['bit_mask'],dtype=np.int64)[:,None]>>np.arange(max(n['n_bits'])))&1).astype(np.float32)  # 恢复原始奖励向量。
         if method in ('vb','layer'):adv=torch.as_tensor(frontier_advantage(points,uid,layered=method=='layer'),device=mask.device)[:,None]*mask  # 整条回答共享优势，不做方差缩放。
         elif method=='gdpo':adv=gdpo_vector_advantage(torch.as_tensor(points,device=mask.device),uid,mask)  # 各位权重全为一。
-    b['advantages']=adv;b['returns']=adv  # 四组均不需要 critic。
+    b['advantages']=adv;b['returns']=adv  # 各组均不需要 critic。
     return data  # 原样交给统一 actor。
 ray_trainer.compute_advantage=compute  # 与旧版一样只在加载本实验评分器时挂接。
